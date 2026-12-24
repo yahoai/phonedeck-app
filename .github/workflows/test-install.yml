@@ -1,0 +1,43 @@
+name: Test install
+on: workflow_dispatch
+permissions:
+  contents: read
+env:
+  PHONEDECK_NO_TAILSCALE: 1
+  LATEST: https://github.com/yahoai/phonedeck-app/releases/latest/download
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: irm $env:LATEST/install.ps1 | iex
+      - name: Install again
+        run: irm $env:LATEST/install.ps1 | iex
+      - name: Update and roll back
+        run: |
+          python .github/test_update.py "$env:LOCALAPPDATA\PhoneDeck"
+          if ($LASTEXITCODE) { Get-Content "$env:LOCALAPPDATA\PhoneDeck\agent\agent.log" -Tail 60; exit 1 }
+      - name: Remove
+        run: |
+          $env:PHONEDECK_REMOVE = 1; irm $env:LATEST/install.ps1 | iex
+          if (Test-Path "$env:LOCALAPPDATA\PhoneDeck") { Get-ChildItem "$env:LOCALAPPDATA\PhoneDeck"; throw 'files left' }
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: curl -fsSL $LATEST/install.sh | bash
+      - name: Install again
+        run: curl -fsSL $LATEST/install.sh | bash
+      - name: Update and roll back
+        run: python3 .github/test_update.py ~/.phonedeck || { tail -60 ~/Library/Logs/com.phonedeck.agent.log; exit 1; }
+      - name: Remove
+        run: |
+          curl -fsSL $LATEST/install.sh | bash -s -- --remove
+          test ! -e ~/.phonedeck
