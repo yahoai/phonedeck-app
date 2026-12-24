@@ -25,9 +25,12 @@ jobs:
           if ($LASTEXITCODE) { Get-Content "$env:LOCALAPPDATA\PhoneDeck\agent\agent.log" -Tail 60; exit 1 }
       - name: Install without the phone screen
         run: |
-          $env:PHONEDECK_SCREEN = 0; irm $env:LATEST/install.ps1 | iex
+          $env:PHONEDECK_SCREEN = 0; $env:PHONEDECK_NAME = "Jane$([char]0x2019)s $([char]0xB178)$([char]0xD2B8)$([char]0xBD81)"
+          irm $env:LATEST/install.ps1 | iex
           if (Test-Path "$env:LOCALAPPDATA\PhoneDeck\web\dist") { throw 'screen files are there' }
           if ((Invoke-RestMethod http://127.0.0.1:8787/api/info).screen) { throw 'screen is on' }
+          python .github/test_name.py
+          if ($LASTEXITCODE) { exit 1 }
       - name: Remove
         run: |
           $env:PHONEDECK_REMOVE = 1; irm $env:LATEST/install.ps1 | iex
@@ -45,9 +48,10 @@ jobs:
         run: python3 .github/test_update.py ~/.phonedeck || { tail -60 ~/Library/Logs/com.phonedeck.agent.log; exit 1; }
       - name: Install without the phone screen
         run: |
-          curl -fsSL $LATEST/install.sh | PHONEDECK_SCREEN=0 bash
+          curl -fsSL $LATEST/install.sh | PHONEDECK_SCREEN=0 PHONEDECK_NAME="Jane’s 노트북" bash
           test ! -e ~/.phonedeck/web/dist
           curl -s http://127.0.0.1:8787/api/info | grep -q '"screen": false'
+          python3 .github/test_name.py
       - name: Remove
         run: |
           curl -fsSL $LATEST/install.sh | bash -s -- --remove

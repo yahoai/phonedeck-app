@@ -36,6 +36,8 @@ It asks whether your phone should open PhoneDeck from this computer. Answer **ye
 
 **More computers?** Run the same line on each one and answer **no**. They show up on the phone within a minute, with nothing to scan or register.
 
+**Want another name?** The installer asks for the name shown on the phone. To change it later, run the same line again.
+
 ## Permissions on a Mac
 
 Window layout and media buttons need **System Settings > Privacy & Security > Accessibility** (the app is listed as Python). Restart, shut down and empty trash ask for permission the first time.
