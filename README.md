@@ -16,7 +16,7 @@ There is no account and no PhoneDeck server. The phone talks straight to your co
 
 **1. Set up Tailscale** on the computer and the phone, signed in to the same account. The free plan is enough.
 
-**2. On the computer**, run one line. No administrator password needed.
+**2. On a computer that is always on**, run one line. No administrator password needed.
 
 Mac, in Terminal:
 
@@ -30,11 +30,11 @@ Windows, in PowerShell:
 irm https://github.com/yahoai/phonedeck-app/releases/latest/download/install.ps1 | iex
 ```
 
-If Tailscale asks you to turn on HTTPS, open the link it shows and accept.
+It asks whether your phone should open PhoneDeck from this computer. Answer **yes** on this first one. If Tailscale asks you to turn on HTTPS, open the link it shows and accept.
 
-**3. On the phone**, scan the QR code the installer prints, open it in Chrome, then choose menu > **Add to Home screen**.
+**3. On the phone**, scan the QR code shown in the terminal window, open it in Chrome, then choose menu > **Add to Home screen**.
 
-To add more computers, run the same line on each one. They show up on the phone within a minute.
+**More computers?** Run the same line on each one and answer **no**. They show up on the phone within a minute, with nothing to scan or register.
 
 ## Permissions on a Mac
 

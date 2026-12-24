@@ -4,6 +4,7 @@ permissions:
   contents: read
 env:
   PHONEDECK_NO_TAILSCALE: 1
+  PHONEDECK_SCREEN: 1
   LATEST: https://github.com/yahoai/phonedeck-app/releases/latest/download
 jobs:
   windows:
@@ -22,6 +23,11 @@ jobs:
         run: |
           python .github/test_update.py "$env:LOCALAPPDATA\PhoneDeck"
           if ($LASTEXITCODE) { Get-Content "$env:LOCALAPPDATA\PhoneDeck\agent\agent.log" -Tail 60; exit 1 }
+      - name: Install without the phone screen
+        run: |
+          $env:PHONEDECK_SCREEN = 0; irm $env:LATEST/install.ps1 | iex
+          if (Test-Path "$env:LOCALAPPDATA\PhoneDeck\web\dist") { throw 'screen files are there' }
+          if ((Invoke-RestMethod http://127.0.0.1:8787/api/info).screen) { throw 'screen is on' }
       - name: Remove
         run: |
           $env:PHONEDECK_REMOVE = 1; irm $env:LATEST/install.ps1 | iex
@@ -37,6 +43,11 @@ jobs:
         run: curl -fsSL $LATEST/install.sh | bash
       - name: Update and roll back
         run: python3 .github/test_update.py ~/.phonedeck || { tail -60 ~/Library/Logs/com.phonedeck.agent.log; exit 1; }
+      - name: Install without the phone screen
+        run: |
+          curl -fsSL $LATEST/install.sh | PHONEDECK_SCREEN=0 bash
+          test ! -e ~/.phonedeck/web/dist
+          curl -s http://127.0.0.1:8787/api/info | grep -q '"screen": false'
       - name: Remove
         run: |
           curl -fsSL $LATEST/install.sh | bash -s -- --remove
